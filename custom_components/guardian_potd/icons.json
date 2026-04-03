@@ -1,0 +1,32 @@
+{
+    "entity": {
+        "image": {
+            "current_photo": {
+                "default": "mdi:image-multiple"
+            },
+            "photo": {
+                "default": "mdi:image"
+            }
+        },
+        "sensor": {
+            "current_photo_title": {
+                "default": "mdi:format-title"
+            },
+            "current_photo_description": {
+                "default": "mdi:text"
+            },
+            "current_photo_credit": {
+                "default": "mdi:camera"
+            },
+            "gallery_title": {
+                "default": "mdi:newspaper-variant-outline"
+            },
+            "gallery_date": {
+                "default": "mdi:calendar"
+            },
+            "photo_count": {
+                "default": "mdi:counter"
+            }
+        }
+    }
+}

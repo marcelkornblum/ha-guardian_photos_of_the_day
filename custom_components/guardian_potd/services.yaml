@@ -1,0 +1,11 @@
+refresh:
+  name: Refresh gallery
+  description: Force re-fetch the latest Guardian Photos of the Day gallery from the API.
+
+next_photo:
+  name: Next photo
+  description: Advance the current photo entity to the next photo in the gallery.
+
+previous_photo:
+  name: Previous photo
+  description: Go to the previous photo in the gallery on the current photo entity.
