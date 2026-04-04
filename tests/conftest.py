@@ -41,25 +41,25 @@ MOCK_PHOTOS = (
             "A performer dressed as a Hindu deity jumps through a fire as part of a ritual during Theyyam festival."
         ),
         credit="CK Thanseer/Reuters",
-        image_url="https://i.guim.co.uk/img/media/photo1/master/4806.jpg",
-        source_width=0,
-        source_height=0,
+        image_url="https://i.guim.co.uk/img/media/photo1hash/0_0_4806_3204/master/4806.jpg?width=1020&dpr=2&s=none&crop=none",
+        source_width=4806,
+        source_height=3204,
     ),
     Photo(
         title="Seville, Spain",
         description="Penitents stand in front of the statue of the Virgin of La Esperanza de Triana.",
         credit="Ra\u00fal Caro Cadenas/EPA",
-        image_url="https://i.guim.co.uk/img/media/photo2/master/4698.jpg",
-        source_width=0,
-        source_height=0,
+        image_url="https://i.guim.co.uk/img/media/photo2hash/0_0_4698_3132/master/4698.jpg?width=1020&dpr=2&s=none&crop=none",
+        source_width=4698,
+        source_height=3132,
     ),
     Photo(
         title="Raipur, India",
         description="People play cricket under a bridge.",
         credit="Shammi Mehra/AFP/Getty Images",
-        image_url="https://i.guim.co.uk/img/media/photo3/master/4693.jpg",
-        source_width=0,
-        source_height=0,
+        image_url="https://i.guim.co.uk/img/media/photo3hash/0_0_4693_3129/master/4693.jpg?width=1020&dpr=2&s=none&crop=none",
+        source_width=4693,
+        source_height=3129,
     ),
 )
 
@@ -96,10 +96,18 @@ MOCK_GALLERY_HTML = (
     "<!doctype html><html><body>"
     '<figure class="gallery-image">'
     "<picture>"
+    '<source srcSet="https://i.guim.co.uk/img/media/photo1hash/0_0_4806_3204/master/4806.jpg'
+    '?width=1020&amp;dpr=2&amp;s=none&amp;crop=none"'
+    ' media="(min-width: 980px) and (-webkit-min-device-pixel-ratio: 1.25)"/>'
+    '<source srcSet="https://i.guim.co.uk/img/media/photo1hash/0_0_4806_3204/master/4806.jpg'
+    '?width=1020&amp;dpr=1&amp;s=none&amp;crop=none"'
+    ' media="(min-width: 980px)"/>'
+    '<source srcSet="https://i.guim.co.uk/img/media/photo1hash/0_0_4806_3204/master/4806.jpg'
+    '?width=480&amp;dpr=1&amp;s=none&amp;crop=none"'
+    ' media="(min-width: 320px)"/>'
     '<img alt="A man on flaming hot coals"'
-    ' srcset="https://i.guim.co.uk/img/media/photo1/master/4806.jpg?width=465 465w,'
-    " https://i.guim.co.uk/img/media/photo1/master/4806.jpg?width=1920 1920w"
-    '">'
+    ' src="https://i.guim.co.uk/img/media/photo1hash/0_0_4806_3204/master/4806.jpg'
+    '?width=480&amp;dpr=1&amp;s=none&amp;crop=none"/>'
     "</picture>"
     "<figcaption>"
     "<h2>Kannur, India</h2>"
@@ -110,8 +118,15 @@ MOCK_GALLERY_HTML = (
     "</figure>"
     '<figure class="gallery-image">'
     "<picture>"
+    '<source srcSet="https://i.guim.co.uk/img/media/photo2hash/0_0_4698_3132/master/4698.jpg'
+    '?width=1020&amp;dpr=2&amp;s=none&amp;crop=none"'
+    ' media="(min-width: 980px) and (-webkit-min-device-pixel-ratio: 1.25)"/>'
+    '<source srcSet="https://i.guim.co.uk/img/media/photo2hash/0_0_4698_3132/master/4698.jpg'
+    '?width=700&amp;dpr=1&amp;s=none&amp;crop=none"'
+    ' media="(min-width: 660px)"/>'
     '<img alt="An icon and candles in a church"'
-    ' srcset="https://i.guim.co.uk/img/media/photo2/master/4698.jpg?width=700 700w">'
+    ' src="https://i.guim.co.uk/img/media/photo2hash/0_0_4698_3132/master/4698.jpg'
+    '?width=480&amp;dpr=1&amp;s=none&amp;crop=none"/>'
     "</picture>"
     "<figcaption>"
     "<h2>Seville, Spain</h2>"

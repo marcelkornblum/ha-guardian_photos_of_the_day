@@ -125,11 +125,14 @@ async def test_parse_gallery_html_extracts_photos(hass: HomeAssistant) -> None:
     assert photos[0].title == "Kannur, India"
     assert "jumps through a fire" in photos[0].description
     assert photos[0].credit == "CK Thanseer/Reuters"
-    assert "1920" in photos[0].image_url
+    assert "dpr=2" in photos[0].image_url
+    assert photos[0].source_width == 4806
+    assert photos[0].source_height == 3204
 
     assert photos[1].title == "Seville, Spain"
     assert "statue" in photos[1].description
     assert "Cadenas" in photos[1].credit
+    assert photos[1].source_width == 4698
 
 
 async def test_parse_gallery_html_no_figures(hass: HomeAssistant) -> None:
@@ -218,6 +221,30 @@ async def test_rss_parse_date(hass: HomeAssistant) -> None:
     _, _, published = client._parse_rss_latest(MOCK_RSS_XML)
     assert published.year == 2026
     assert published.month == 4
+
+
+async def test_best_source_url(hass: HomeAssistant) -> None:
+    """Test source URL selection picks the highest effective resolution."""
+    session = MagicMock()
+    client = GuardianContentClient(session=session)
+    urls = [
+        "https://img.com/photo.jpg?width=1020&amp;dpr=2&amp;s=none",
+        "https://img.com/photo.jpg?width=1020&amp;dpr=1&amp;s=none",
+        "https://img.com/photo.jpg?width=480&amp;dpr=2&amp;s=none",
+        "https://img.com/photo.jpg?width=480&amp;dpr=1&amp;s=none",
+    ]
+    result = client._best_source_url(urls)
+    assert "width=1020" in result
+    assert "dpr=2" in result
+
+
+async def test_extract_master_dimensions(hass: HomeAssistant) -> None:
+    """Test master dimension extraction from Guardian image URL path."""
+    session = MagicMock()
+    client = GuardianContentClient(session=session)
+    url = "https://i.guim.co.uk/img/media/abc123/0_0_4806_3204/master/4806.jpg?width=1020"
+    assert client._extract_master_dimensions(url) == (4806, 3204)
+    assert client._extract_master_dimensions("https://img.com/photo.jpg") == (0, 0)
 
 
 async def test_photo_equality() -> None:

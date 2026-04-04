@@ -106,14 +106,15 @@ class GuardianContentClient:
             description = self._extract_description_from_caption(caption_html)
             credit = self._extract_credit_from_caption(caption_html)
 
+            source_width, source_height = self._extract_master_dimensions(image_url)
             photos.append(
                 Photo(
                     title=title,
                     description=description,
                     credit=credit,
                     image_url=image_url,
-                    source_width=0,
-                    source_height=0,
+                    source_width=source_width,
+                    source_height=source_height,
                 )
             )
 
@@ -121,7 +122,11 @@ class GuardianContentClient:
 
     def _extract_image_url(self, figure_html: str) -> str:
         """Extract the best image URL from a figure element."""
-        srcset_match = re.search(r'srcset="([^"]+)"', figure_html)
+        source_urls = re.findall(r'<source\s+srcSet="([^"]+)"', figure_html, re.IGNORECASE)
+        if source_urls:
+            return self._best_source_url(source_urls)
+
+        srcset_match = re.search(r'srcset="([^"]+)"', figure_html, re.IGNORECASE)
         if srcset_match:
             return self._best_srcset_url(srcset_match.group(1))
 
@@ -130,6 +135,29 @@ class GuardianContentClient:
             return unescape(src_match.group(1))
 
         return ""
+
+    def _best_source_url(self, raw_urls: list[str]) -> str:
+        """Pick the highest-resolution URL from <source srcSet> elements."""
+        best_url = ""
+        best_effective = 0
+        for raw_url in raw_urls:
+            url = unescape(raw_url)
+            width_match = re.search(r"[?&]width=(\d+)", url)
+            dpr_match = re.search(r"[?&]dpr=(\d+)", url)
+            width = int(width_match.group(1)) if width_match else 0
+            dpr = int(dpr_match.group(1)) if dpr_match else 1
+            effective = width * dpr
+            if effective > best_effective:
+                best_effective = effective
+                best_url = url
+        return best_url
+
+    def _extract_master_dimensions(self, image_url: str) -> tuple[int, int]:
+        """Extract master width and height from Guardian image URL path."""
+        match = re.search(r"/\d+_\d+_(\d+)_(\d+)/master/", image_url)
+        if match:
+            return int(match.group(1)), int(match.group(2))
+        return 0, 0
 
     def _best_srcset_url(self, srcset: str) -> str:
         """Pick the widest image from a srcset attribute."""
