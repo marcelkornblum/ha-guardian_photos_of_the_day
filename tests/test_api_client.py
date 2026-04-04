@@ -144,7 +144,7 @@ async def test_parse_gallery_html_figure_without_image(hass: HomeAssistant) -> N
     """Test figures without images are skipped."""
     session = MagicMock()
     client = GuardianContentClient(session=session)
-    html = '<html><body><figure><figcaption><h2>Title</h2>Desc</figcaption></figure></body></html>'
+    html = "<html><body><figure><figcaption><h2>Title</h2>Desc</figcaption></figure></body></html>"
     photos = client._parse_gallery_html(html)
     assert len(photos) == 0
 
@@ -153,7 +153,7 @@ async def test_extract_title_from_caption_h2(hass: HomeAssistant) -> None:
     """Test title extraction from h2 in caption."""
     session = MagicMock()
     client = GuardianContentClient(session=session)
-    assert client._extract_title_from_caption('<h2>London, UK</h2>Description', "") == "London, UK"
+    assert client._extract_title_from_caption("<h2>London, UK</h2>Description", "") == "London, UK"
 
 
 async def test_extract_title_from_caption_alt_fallback(hass: HomeAssistant) -> None:

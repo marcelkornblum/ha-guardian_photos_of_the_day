@@ -73,6 +73,13 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     return True
 
 
+async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
+    """Migrate old config entries to new version."""
+    if config_entry.version == 1:
+        hass.config_entries.async_update_entry(config_entry, data={}, version=2)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: GuardianPotdConfigEntry) -> bool:
     """Set up Guardian Photos of the Day from a config entry."""
     session = async_get_clientsession(hass)

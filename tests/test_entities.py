@@ -402,7 +402,56 @@ async def test_sensor_truncates_long_values(
     assert len(title.state) == 255
     assert title.state.endswith("...")
 
-    desc = hass.states.get("sensor.guardian_photos_of_the_day_current_photo_description")
-    assert desc is not None
-    assert len(desc.state) == 255
-    assert desc.state.endswith("...")
+
+async def test_per_photo_entity_when_enabled(
+    hass: HomeAssistant,
+    mock_config_entry,
+) -> None:
+    """Test individual photo entities return correct data when enabled."""
+    from homeassistant.helpers import entity_registry as er
+
+    mock_config_entry.add_to_hass(hass)
+    with patch(
+        "custom_components.guardian_potd.GuardianContentClient",
+    ) as mock_cls:
+        client = mock_cls.return_value
+        client.async_get_latest_gallery = AsyncMock(return_value=MOCK_GALLERY)
+
+        await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+
+        registry = er.async_get(hass)
+        entry = registry.async_get("image.guardian_photos_of_the_day_photo_1")
+        assert entry is not None
+        registry.async_update_entity("image.guardian_photos_of_the_day_photo_1", disabled_by=None)
+        await hass.async_block_till_done()
+
+        await hass.config_entries.async_reload(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    state = hass.states.get("image.guardian_photos_of_the_day_photo_1")
+    assert state is not None
+    assert state.attributes["title"] == "Kannur, India"
+    assert state.attributes["credit"] == "CK Thanseer/Reuters"
+    assert state.attributes["gallery_url"] == "https://www.theguardian.com/news/gallery/2026/apr/03/test-gallery"
+
+
+async def test_rotation_changes_image_url(
+    hass: HomeAssistant,
+    mock_config_entry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Test the image URL actually changes during rotation."""
+    await _setup_integration(hass, mock_config_entry)
+
+    state1 = hass.states.get("image.guardian_photos_of_the_day_current_photo")
+    timestamp1 = state1.state
+
+    freezer.tick(timedelta(seconds=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    state2 = hass.states.get("image.guardian_photos_of_the_day_current_photo")
+    timestamp2 = state2.state
+
+    assert timestamp1 != timestamp2

@@ -181,6 +181,16 @@ class GuardianCurrentPhotoEntity(CoordinatorEntity[GuardianPotdCoordinator], Ima
         self._update_from_gallery()
         self.async_write_ha_state()
 
+    @property
+    def image_url(self) -> str | None:
+        """Return URL of image (override cached_property for rotation)."""
+        return self._attr_image_url
+
+    @property
+    def image_last_updated(self) -> datetime | None:
+        """Return when the image was last updated (override cached_property for rotation)."""
+        return self._attr_image_last_updated
+
     def _update_from_gallery(self) -> None:
         """Update internal state from the current gallery photo."""
         self.hass.data.setdefault(DOMAIN, {})[CURRENT_PHOTO_INDEX] = self._current_index
@@ -194,6 +204,8 @@ class GuardianCurrentPhotoEntity(CoordinatorEntity[GuardianPotdCoordinator], Ima
         self._attr_image_url = photo.image_url
 
         self._attr_image_last_updated = datetime.now(tz=UTC)
+
+        self._cached_image = None
 
         async_dispatcher_send(self.hass, SIGNAL_PHOTO_INDEX_CHANGED)
 

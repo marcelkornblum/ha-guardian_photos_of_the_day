@@ -38,8 +38,7 @@ MOCK_PHOTOS = (
     Photo(
         title="Kannur, India",
         description=(
-            "A performer dressed as a Hindu deity jumps through a fire"
-            " as part of a ritual during Theyyam festival."
+            "A performer dressed as a Hindu deity jumps through a fire as part of a ritual during Theyyam festival."
         ),
         credit="CK Thanseer/Reuters",
         image_url="https://i.guim.co.uk/img/media/photo1/master/4806.jpg",

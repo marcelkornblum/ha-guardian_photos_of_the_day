@@ -122,6 +122,29 @@ async def test_coordinator_update_failure(
         assert coordinator.last_update_success is False
 
 
+async def test_coordinator_unexpected_error(
+    hass: HomeAssistant,
+    mock_config_entry,
+) -> None:
+    """Test coordinator handles unexpected non-API errors."""
+    mock_config_entry.add_to_hass(hass)
+
+    with patch(
+        "custom_components.guardian_potd.GuardianContentClient",
+    ) as mock_cls:
+        client = mock_cls.return_value
+        client.async_get_latest_gallery = AsyncMock(return_value=MOCK_GALLERY)
+
+        await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+
+        client.async_get_latest_gallery = AsyncMock(side_effect=RuntimeError("Unexpected"))
+        coordinator = mock_config_entry.runtime_data
+        await coordinator.async_refresh()
+
+        assert coordinator.last_update_success is False
+
+
 async def test_service_refresh_no_entries(hass: HomeAssistant) -> None:
     """Test refresh service raises when no entries configured."""
     from homeassistant.exceptions import ServiceValidationError
