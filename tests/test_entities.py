@@ -120,7 +120,7 @@ async def test_current_photo_random_rotation(hass: HomeAssistant, mock_config_en
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="Guardian Photos of the Day",
-        data={"api_key": "test-key"},
+        data={},
         unique_id=DOMAIN,
         options={"rotation_order": "random", "rotation_interval": 30},
     )
@@ -368,3 +368,41 @@ async def test_previous_photo_ignores_wrong_entry_id(
     # Photo index should not change
     state = hass.states.get("image.guardian_photos_of_the_day_current_photo")
     assert state.attributes["photo_index"] == 1
+
+
+async def test_sensor_truncates_long_values(
+    hass: HomeAssistant,
+    mock_config_entry,
+) -> None:
+    """Test sensors truncate values longer than 255 characters."""
+    from custom_components.guardian_potd.guardian_api.models import Gallery, Photo
+
+    long_title = "A" * 300
+    long_desc = "B" * 300
+    long_gallery = Gallery(
+        gallery_id="test",
+        title="Test",
+        url="https://example.com",
+        published=MOCK_GALLERY.published,
+        photos=(
+            Photo(
+                title=long_title,
+                description=long_desc,
+                credit="Test",
+                image_url="https://example.com/img.jpg",
+                source_width=1000,
+                source_height=667,
+            ),
+        ),
+    )
+    await _setup_integration(hass, mock_config_entry, gallery=long_gallery)
+
+    title = hass.states.get("sensor.guardian_photos_of_the_day_current_photo_title")
+    assert title is not None
+    assert len(title.state) == 255
+    assert title.state.endswith("...")
+
+    desc = hass.states.get("sensor.guardian_photos_of_the_day_current_photo_description")
+    assert desc is not None
+    assert len(desc.state) == 255
+    assert desc.state.endswith("...")

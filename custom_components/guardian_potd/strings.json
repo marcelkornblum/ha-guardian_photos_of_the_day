@@ -3,44 +3,15 @@
         "step": {
             "user": {
                 "title": "Guardian Photos of the Day",
-                "description": "Enter your Guardian Open Platform API key. You can get one at https://open-platform.theguardian.com/access/",
-                "data": {
-                    "api_key": "API key"
-                },
-                "data_description": {
-                    "api_key": "Your Guardian Open Platform API key."
-                }
-            },
-            "reauth_confirm": {
-                "title": "[%key:common::config_flow::title::reauth%]",
-                "description": "Your Guardian API key is no longer valid. Please enter a new one.",
-                "data": {
-                    "api_key": "[%key:component::guardian_potd::config::step::user::data::api_key%]"
-                },
-                "data_description": {
-                    "api_key": "[%key:component::guardian_potd::config::step::user::data_description::api_key%]"
-                }
-            },
-            "reconfigure": {
-                "title": "Reconfigure Guardian Photos of the Day",
-                "description": "Update your Guardian API key.",
-                "data": {
-                    "api_key": "[%key:component::guardian_potd::config::step::user::data::api_key%]"
-                },
-                "data_description": {
-                    "api_key": "[%key:component::guardian_potd::config::step::user::data_description::api_key%]"
-                }
+                "description": "This integration fetches the Guardian's daily photo gallery. No API key is required."
             }
         },
         "error": {
             "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-            "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
             "unknown": "[%key:common::config_flow::error::unknown%]"
         },
         "abort": {
-            "already_configured": "[%key:common::config_flow::abort::already_configured_service%]",
-            "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-            "reconfigure_successful": "[%key:common::config_flow::abort::reconfigure_successful%]"
+            "already_configured": "[%key:common::config_flow::abort::already_configured_service%]"
         }
     },
     "options": {
@@ -93,12 +64,6 @@
         }
     },
     "exceptions": {
-        "auth_failed": {
-            "message": "Guardian API key is invalid or expired. Please reconfigure the integration."
-        },
-        "rate_limited": {
-            "message": "Guardian API rate limit exceeded. Will retry later."
-        },
         "no_config_entry": {
             "message": "Guardian Photos of the Day is not configured."
         }
@@ -106,7 +71,7 @@
     "services": {
         "refresh": {
             "name": "Refresh gallery",
-            "description": "Force re-fetch the latest Guardian Photos of the Day gallery from the API."
+            "description": "Force re-fetch the latest Guardian Photos of the Day gallery."
         },
         "next_photo": {
             "name": "Next photo",

@@ -1,14 +1,12 @@
-"""Guardian Content API client library."""
+"""Guardian Photos of the Day client library."""
 
 from .client import GuardianContentClient
-from .exceptions import GuardianApiError, GuardianAuthError, GuardianRateLimitError
+from .exceptions import GuardianApiError
 from .models import Gallery, Photo
 
 __all__ = [
     "Gallery",
     "GuardianApiError",
-    "GuardianAuthError",
     "GuardianContentClient",
-    "GuardianRateLimitError",
     "Photo",
 ]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -11,7 +12,6 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
-    CONF_API_KEY,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -76,14 +76,9 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: GuardianPotdConfigEntry) -> bool:
     """Set up Guardian Photos of the Day from a config entry."""
     session = async_get_clientsession(hass)
-    client = GuardianContentClient(
-        api_key=entry.data[CONF_API_KEY],
-        session=session,
-    )
+    client = GuardianContentClient(session=session)
 
     scan_interval_minutes = entry.options.get(CONF_SCAN_INTERVAL, int(DEFAULT_SCAN_INTERVAL.total_seconds() / 60))
-    from datetime import timedelta
-
     scan_interval = timedelta(minutes=scan_interval_minutes)
 
     coordinator = GuardianPotdCoordinator(

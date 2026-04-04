@@ -4,16 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Generator
 from datetime import UTC, datetime
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.guardian_potd.const import (
-    CONF_API_KEY,
-    DOMAIN,
-)
+from custom_components.guardian_potd.const import DOMAIN
 from custom_components.guardian_potd.guardian_api.models import Gallery, Photo
 
 
@@ -38,43 +34,94 @@ def _mock_client_session() -> Generator[MagicMock, None, None]:
         yield mock_session
 
 
-MOCK_API_KEY = "test-api-key-12345"
-
 MOCK_PHOTOS = (
     Photo(
         title="Kannur, India",
         description=(
-            "A performer dressed as a Hindu deity jumps through a fire as part of a ritual during Theyyam festival."
+            "A performer dressed as a Hindu deity jumps through a fire"
+            " as part of a ritual during Theyyam festival."
         ),
         credit="CK Thanseer/Reuters",
         image_url="https://i.guim.co.uk/img/media/photo1/master/4806.jpg",
-        source_width=4806,
-        source_height=3204,
+        source_width=0,
+        source_height=0,
     ),
     Photo(
         title="Seville, Spain",
         description="Penitents stand in front of the statue of the Virgin of La Esperanza de Triana.",
-        credit="Raúl Caro Cadenas/EPA",
+        credit="Ra\u00fal Caro Cadenas/EPA",
         image_url="https://i.guim.co.uk/img/media/photo2/master/4698.jpg",
-        source_width=4698,
-        source_height=3132,
+        source_width=0,
+        source_height=0,
     ),
     Photo(
         title="Raipur, India",
         description="People play cricket under a bridge.",
         credit="Shammi Mehra/AFP/Getty Images",
         image_url="https://i.guim.co.uk/img/media/photo3/master/4693.jpg",
-        source_width=4693,
-        source_height=3128,
+        source_width=0,
+        source_height=0,
     ),
 )
 
 MOCK_GALLERY = Gallery(
     gallery_id="news/gallery/2026/apr/03/test-gallery",
-    title="Cricket, selfies and Good Friday ceremonies: photos of the day – Friday",
+    title="Cricket, selfies and Good Friday ceremonies: photos of the day \u2013 Friday",
     url="https://www.theguardian.com/news/gallery/2026/apr/03/test-gallery",
     published=datetime(2026, 4, 3, 15, 17, 0, tzinfo=UTC),
     photos=MOCK_PHOTOS,
+)
+
+
+MOCK_RSS_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>'
+    '<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">'
+    "<channel>"
+    "<title>Photos of the day | The Guardian</title>"
+    "<item>"
+    "<title>Cricket, selfies and Good Friday ceremonies: photos of the day</title>"
+    "<link>https://www.theguardian.com/news/gallery/2026/apr/03/test-gallery</link>"
+    "<dc:date>2026-04-03T15:17:00Z</dc:date>"
+    "</item>"
+    "<item>"
+    "<title>Not a gallery article</title>"
+    "<link>https://www.theguardian.com/news/2026/apr/03/some-article</link>"
+    "<dc:date>2026-04-03T10:00:00Z</dc:date>"
+    "</item>"
+    "</channel>"
+    "</rss>"
+)
+
+
+MOCK_GALLERY_HTML = (
+    "<!doctype html><html><body>"
+    '<figure class="gallery-image">'
+    "<picture>"
+    '<img alt="A man on flaming hot coals"'
+    ' srcset="https://i.guim.co.uk/img/media/photo1/master/4806.jpg?width=465 465w,'
+    " https://i.guim.co.uk/img/media/photo1/master/4806.jpg?width=1920 1920w"
+    '">'
+    "</picture>"
+    "<figcaption>"
+    "<h2>Kannur, India</h2>"
+    "A performer dressed as a Hindu deity jumps through a fire."
+    "<small>Photograph: CK Thanseer/Reuters</small>"
+    '<div class="share"></div>'
+    "</figcaption>"
+    "</figure>"
+    '<figure class="gallery-image">'
+    "<picture>"
+    '<img alt="An icon and candles in a church"'
+    ' srcset="https://i.guim.co.uk/img/media/photo2/master/4698.jpg?width=700 700w">'
+    "</picture>"
+    "<figcaption>"
+    "<h2>Seville, Spain</h2>"
+    "Penitents stand in front of the statue."
+    "<small>Photograph: Ra\u00fal Caro Cadenas/EPA</small>"
+    '<div class="share"></div>'
+    "</figcaption>"
+    "</figure>"
+    "</body></html>"
 )
 
 
@@ -84,20 +131,20 @@ def mock_config_entry() -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         title="Guardian Photos of the Day",
-        data={CONF_API_KEY: MOCK_API_KEY},
+        data={},
         unique_id=DOMAIN,
     )
 
 
 @pytest.fixture
 def mock_client() -> Generator[AsyncMock, None, None]:
-    """Return a mocked Guardian API client."""
+    """Return a mocked Guardian client."""
     with patch(
         "custom_components.guardian_potd.GuardianContentClient",
         autospec=True,
     ) as mock_cls:
         client = mock_cls.return_value
-        client.async_validate_api_key = AsyncMock(return_value=True)
+        client.async_validate_connection = AsyncMock(return_value=True)
         client.async_get_latest_gallery = AsyncMock(return_value=MOCK_GALLERY)
         yield client
 
@@ -110,62 +157,3 @@ def mock_setup_entry() -> Generator[AsyncMock, None, None]:
         return_value=True,
     ) as mock_setup:
         yield mock_setup
-
-
-def mock_api_response() -> dict[str, Any]:
-    """Return a mock Guardian API search response."""
-    return {
-        "response": {
-            "status": "ok",
-            "total": 1,
-            "results": [
-                {
-                    "id": "news/gallery/2026/apr/03/test-gallery",
-                    "type": "gallery",
-                    "webTitle": "Cricket, selfies and Good Friday ceremonies: photos of the day – Friday",
-                    "webUrl": "https://www.theguardian.com/news/gallery/2026/apr/03/test-gallery",
-                    "webPublicationDate": "2026-04-03T15:17:00Z",
-                    "blocks": {
-                        "body": [
-                            {
-                                "title": "Kannur, India",
-                                "bodyTextSummary": "A performer dressed as a Hindu deity jumps through a fire.",
-                                "elements": [
-                                    {
-                                        "type": "image",
-                                        "imageTypeData": {"credit": "CK Thanseer/Reuters"},
-                                        "assets": [
-                                            {
-                                                "file": "https://i.guim.co.uk/img/media/photo1/500.jpg",
-                                                "typeData": {"width": 500, "height": 333},
-                                            },
-                                            {
-                                                "file": "https://i.guim.co.uk/img/media/photo1/master/4806.jpg",
-                                                "typeData": {"width": 4806, "height": 3204},
-                                            },
-                                        ],
-                                    }
-                                ],
-                            },
-                            {
-                                "title": "Seville, Spain",
-                                "bodyTextSummary": "Penitents stand in front of the statue.",
-                                "elements": [
-                                    {
-                                        "type": "image",
-                                        "imageTypeData": {"credit": "Raúl Caro Cadenas/EPA"},
-                                        "assets": [
-                                            {
-                                                "file": "https://i.guim.co.uk/img/media/photo2/master/4698.jpg",
-                                                "typeData": {"width": 4698, "height": 3132},
-                                            }
-                                        ],
-                                    }
-                                ],
-                            },
-                        ]
-                    },
-                }
-            ],
-        }
-    }

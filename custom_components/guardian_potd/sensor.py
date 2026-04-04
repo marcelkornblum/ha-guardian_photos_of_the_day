@@ -91,7 +91,10 @@ class GuardianCurrentPhotoTitleSensor(GuardianBaseSensor):
         if self.coordinator.data and self.coordinator.data.photos:
             idx = self.hass.data.get(DOMAIN, {}).get(CURRENT_PHOTO_INDEX, 0)
             idx = min(idx, len(self.coordinator.data.photos) - 1)
-            return self.coordinator.data.photos[idx].title
+            value = self.coordinator.data.photos[idx].title
+            if value and len(value) > 255:
+                return value[:252] + "..."
+            return value
         return None
 
 
@@ -117,7 +120,10 @@ class GuardianCurrentPhotoDescriptionSensor(GuardianBaseSensor):
         if self.coordinator.data and self.coordinator.data.photos:
             idx = self.hass.data.get(DOMAIN, {}).get(CURRENT_PHOTO_INDEX, 0)
             idx = min(idx, len(self.coordinator.data.photos) - 1)
-            return self.coordinator.data.photos[idx].description
+            value = self.coordinator.data.photos[idx].description
+            if value and len(value) > 255:
+                return value[:252] + "..."
+            return value
         return None
 
 

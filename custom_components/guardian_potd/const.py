@@ -5,7 +5,6 @@ from typing import Final
 
 DOMAIN: Final = "guardian_potd"
 
-CONF_API_KEY: Final = "api_key"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_MAX_PHOTOS: Final = "max_photos"
 CONF_ROTATION_INTERVAL: Final = "rotation_interval"

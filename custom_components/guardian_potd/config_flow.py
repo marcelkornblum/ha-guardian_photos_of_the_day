@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -16,7 +15,6 @@ from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
-    CONF_API_KEY,
     CONF_MAX_PHOTOS,
     CONF_ROTATION_INTERVAL,
     CONF_ROTATION_ORDER,
@@ -29,20 +27,13 @@ from .const import (
     ROTATION_ORDER_RANDOM,
     ROTATION_ORDER_SEQUENTIAL,
 )
-from .guardian_api import GuardianAuthError, GuardianContentClient
-from .guardian_api.exceptions import GuardianApiError
-
-STEP_USER_DATA_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_API_KEY): str,
-    }
-)
+from .guardian_api import GuardianApiError, GuardianContentClient
 
 
 class GuardianPotdConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Guardian Photos of the Day."""
 
-    VERSION = 1
+    VERSION = 2
 
     async def async_step_user(
         self,
@@ -56,15 +47,10 @@ class GuardianPotdConfigFlow(ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
 
             session = async_get_clientsession(self.hass)
-            client = GuardianContentClient(
-                api_key=user_input[CONF_API_KEY],
-                session=session,
-            )
+            client = GuardianContentClient(session=session)
 
             try:
-                await client.async_validate_api_key()
-            except GuardianAuthError:
-                errors["base"] = "invalid_auth"
+                await client.async_validate_connection()
             except GuardianApiError:
                 errors["base"] = "cannot_connect"
             except Exception:  # noqa: BLE001
@@ -73,89 +59,12 @@ class GuardianPotdConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 return self.async_create_entry(
                     title="Guardian Photos of the Day",
-                    data=user_input,
+                    data={},
                 )
 
         return self.async_show_form(
             step_id="user",
-            data_schema=STEP_USER_DATA_SCHEMA,
-            errors=errors,
-        )
-
-    async def async_step_reauth(
-        self,
-        entry_data: dict[str, Any],
-    ) -> ConfigFlowResult:
-        """Handle reauthentication."""
-        return await self.async_step_reauth_confirm()
-
-    async def async_step_reauth_confirm(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> ConfigFlowResult:
-        """Handle reauthentication confirmation."""
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            session = async_get_clientsession(self.hass)
-            client = GuardianContentClient(
-                api_key=user_input[CONF_API_KEY],
-                session=session,
-            )
-
-            try:
-                await client.async_validate_api_key()
-            except GuardianAuthError:
-                errors["base"] = "invalid_auth"
-            except GuardianApiError:
-                errors["base"] = "cannot_connect"
-            except Exception:  # noqa: BLE001
-                errors["base"] = "unknown"
-
-            if not errors:
-                return self.async_update_reload_and_abort(
-                    self._get_reauth_entry(),
-                    data_updates=user_input,
-                )
-
-        return self.async_show_form(
-            step_id="reauth_confirm",
-            data_schema=STEP_USER_DATA_SCHEMA,
-            errors=errors,
-        )
-
-    async def async_step_reconfigure(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> ConfigFlowResult:
-        """Handle reconfiguration."""
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            session = async_get_clientsession(self.hass)
-            client = GuardianContentClient(
-                api_key=user_input[CONF_API_KEY],
-                session=session,
-            )
-
-            try:
-                await client.async_validate_api_key()
-            except GuardianAuthError:
-                errors["base"] = "invalid_auth"
-            except GuardianApiError:
-                errors["base"] = "cannot_connect"
-            except Exception:  # noqa: BLE001
-                errors["base"] = "unknown"
-
-            if not errors:
-                return self.async_update_reload_and_abort(
-                    self._get_reconfigure_entry(),
-                    data_updates=user_input,
-                )
-
-        return self.async_show_form(
-            step_id="reconfigure",
-            data_schema=STEP_USER_DATA_SCHEMA,
+            data_schema=vol.Schema({}),
             errors=errors,
         )
 
@@ -198,24 +107,16 @@ class GuardianPotdOptionsFlow(OptionsFlow):
                     ): vol.All(vol.Coerce(int), vol.Range(min=30, max=1440)),
                     vol.Optional(
                         CONF_MAX_PHOTOS,
-                        default=self._config_entry.options.get(
-                            CONF_MAX_PHOTOS, DEFAULT_MAX_PHOTOS
-                        ),
+                        default=self._config_entry.options.get(CONF_MAX_PHOTOS, DEFAULT_MAX_PHOTOS),
                     ): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
                     vol.Optional(
                         CONF_ROTATION_INTERVAL,
-                        default=self._config_entry.options.get(
-                            CONF_ROTATION_INTERVAL, DEFAULT_ROTATION_INTERVAL
-                        ),
+                        default=self._config_entry.options.get(CONF_ROTATION_INTERVAL, DEFAULT_ROTATION_INTERVAL),
                     ): vol.All(vol.Coerce(int), vol.Range(min=5, max=3600)),
                     vol.Optional(
                         CONF_ROTATION_ORDER,
-                        default=self._config_entry.options.get(
-                            CONF_ROTATION_ORDER, DEFAULT_ROTATION_ORDER
-                        ),
-                    ): vol.In(
-                        [ROTATION_ORDER_SEQUENTIAL, ROTATION_ORDER_RANDOM]
-                    ),
+                        default=self._config_entry.options.get(CONF_ROTATION_ORDER, DEFAULT_ROTATION_ORDER),
+                    ): vol.In([ROTATION_ORDER_SEQUENTIAL, ROTATION_ORDER_RANDOM]),
                 }
             ),
         )

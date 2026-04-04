@@ -101,6 +101,7 @@ class GuardianCurrentPhotoEntity(CoordinatorEntity[GuardianPotdCoordinator], Ima
     async def async_added_to_hass(self) -> None:
         """Start rotation timer and listen for next/previous events."""
         await super().async_added_to_hass()
+        self._update_from_gallery()
         self._start_rotation_timer()
 
         self.async_on_remove(
@@ -238,6 +239,11 @@ class GuardianPhotoEntity(CoordinatorEntity[GuardianPotdCoordinator], ImageEntit
         self._attr_device_info = _device_info(entry)
         self._attr_translation_placeholders = {"number": str(index + 1)}
         self._attr_name = f"Photo {index + 1}"
+
+    async def async_added_to_hass(self) -> None:
+        """Set initial image state from coordinator data."""
+        await super().async_added_to_hass()
+        self._update_from_gallery()
 
     @callback
     def _handle_coordinator_update(self) -> None:

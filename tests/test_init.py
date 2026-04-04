@@ -12,8 +12,6 @@ from homeassistant.setup import async_setup_component
 from custom_components.guardian_potd.const import DOMAIN
 from custom_components.guardian_potd.guardian_api.exceptions import (
     GuardianApiError,
-    GuardianAuthError,
-    GuardianRateLimitError,
 )
 
 from .conftest import MOCK_GALLERY
@@ -39,30 +37,11 @@ async def test_setup_entry(
         assert mock_config_entry.runtime_data is not None
 
 
-async def test_setup_entry_auth_failure(
-    hass: HomeAssistant,
-    mock_config_entry,
-) -> None:
-    """Test setup failure due to auth error."""
-    mock_config_entry.add_to_hass(hass)
-
-    with patch(
-        "custom_components.guardian_potd.GuardianContentClient",
-    ) as mock_cls:
-        client = mock_cls.return_value
-        client.async_get_latest_gallery = AsyncMock(side_effect=GuardianAuthError("Invalid API key"))
-
-        await hass.config_entries.async_setup(mock_config_entry.entry_id)
-        await hass.async_block_till_done()
-
-        assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
-
-
 async def test_setup_entry_api_failure(
     hass: HomeAssistant,
     mock_config_entry,
 ) -> None:
-    """Test setup failure due to API error."""
+    """Test setup failure due to connection error."""
     mock_config_entry.add_to_hass(hass)
 
     with patch(
@@ -120,25 +99,23 @@ async def test_coordinator_update_success(
         assert coordinator.last_update_success is True
 
 
-async def test_coordinator_rate_limited(
+async def test_coordinator_update_failure(
     hass: HomeAssistant,
     mock_config_entry,
 ) -> None:
-    """Test coordinator handles rate limiting."""
+    """Test coordinator handles update failure."""
     mock_config_entry.add_to_hass(hass)
 
     with patch(
         "custom_components.guardian_potd.GuardianContentClient",
     ) as mock_cls:
         client = mock_cls.return_value
-        # First call succeeds, second fails
         client.async_get_latest_gallery = AsyncMock(return_value=MOCK_GALLERY)
 
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
 
-        # Now make it fail
-        client.async_get_latest_gallery = AsyncMock(side_effect=GuardianRateLimitError("Rate limited"))
+        client.async_get_latest_gallery = AsyncMock(side_effect=GuardianApiError("Connection error"))
         coordinator = mock_config_entry.runtime_data
         await coordinator.async_refresh()
 
@@ -149,7 +126,6 @@ async def test_service_refresh_no_entries(hass: HomeAssistant) -> None:
     """Test refresh service raises when no entries configured."""
     from homeassistant.exceptions import ServiceValidationError
 
-    # Set up the integration services via async_setup
     assert await async_setup_component(hass, DOMAIN, {})
     await hass.async_block_till_done()
 
@@ -197,12 +173,10 @@ async def test_options_update_reloads_entry(
 
         assert mock_config_entry.state is ConfigEntryState.LOADED
 
-        # Update options to trigger reload
         hass.config_entries.async_update_entry(
             mock_config_entry,
-            options={"rotation_interval": 60},
+            options={"scan_interval": 60},
         )
         await hass.async_block_till_done()
 
-        # Entry should still be loaded after reload
         assert mock_config_entry.state is ConfigEntryState.LOADED

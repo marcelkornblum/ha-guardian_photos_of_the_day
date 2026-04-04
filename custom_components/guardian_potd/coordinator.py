@@ -8,10 +8,9 @@ from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .guardian_api import Gallery, GuardianAuthError, GuardianContentClient, GuardianRateLimitError
+from .guardian_api import Gallery, GuardianApiError, GuardianContentClient
 
 if TYPE_CHECKING:
     pass
@@ -43,17 +42,10 @@ class GuardianPotdCoordinator(DataUpdateCoordinator[Gallery]):
         self.client = client
 
     async def _async_update_data(self) -> Gallery:
-        """Fetch the latest gallery from the Guardian API."""
+        """Fetch the latest gallery from the Guardian."""
         try:
             return await self.client.async_get_latest_gallery()
-        except GuardianAuthError as err:
-            raise ConfigEntryAuthFailed(
-                translation_domain="guardian_potd",
-                translation_key="auth_failed",
-            ) from err
-        except GuardianRateLimitError as err:
-            raise UpdateFailed(
-                translation_key="rate_limited",
-            ) from err
-        except Exception as err:
+        except GuardianApiError as err:
             raise UpdateFailed(f"Error fetching Guardian gallery: {err}") from err
+        except Exception as err:
+            raise UpdateFailed(f"Unexpected error fetching Guardian gallery: {err}") from err

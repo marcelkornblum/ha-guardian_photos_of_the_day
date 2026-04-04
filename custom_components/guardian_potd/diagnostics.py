@@ -4,14 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_API_KEY
 from .coordinator import GuardianPotdCoordinator
-
-REDACT_KEYS = {CONF_API_KEY}
 
 
 async def async_get_config_entry_diagnostics(
@@ -44,17 +40,13 @@ async def async_get_config_entry_diagnostics(
             ],
         }
 
-    return async_redact_data(
-        {
-            "config_entry": {
-                "data": dict(entry.data),
-                "options": dict(entry.options),
-            },
-            "coordinator": {
-                "last_update_success": coordinator.last_update_success,
-                "update_interval": str(coordinator.update_interval),
-            },
-            "gallery": gallery_data,
+    return {
+        "config_entry": {
+            "options": dict(entry.options),
         },
-        REDACT_KEYS,
-    )
+        "coordinator": {
+            "last_update_success": coordinator.last_update_success,
+            "update_interval": str(coordinator.update_interval),
+        },
+        "gallery": gallery_data,
+    }
