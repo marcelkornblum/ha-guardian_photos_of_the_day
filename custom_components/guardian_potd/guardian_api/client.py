@@ -17,7 +17,7 @@ _LOGGER = logging.getLogger(__name__)
 
 POTD_RSS_URL = "https://www.theguardian.com/news/series/ten-best-photographs-of-the-day/rss"
 GUARDIAN_BASE = "https://www.theguardian.com"
-GALLERY_PATH_PATTERN = re.compile(r"/news/gallery/\d{4}/")
+GALLERY_PATH_PATTERN = re.compile(r"/gallery/\d{4}/")
 
 
 class GuardianContentClient:
